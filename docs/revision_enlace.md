@@ -63,3 +63,17 @@ resolver, los transversales, Biomédica y los códigos que cambian de plan. Resu
 | 18 | 18280 | 18280 | code | Sí | Técnicas de verificación de software: mismo caso que 18272 (planes 433 y 567). |
 | 19 | 18319 | 18319 | code | Sí | Biofísica 2 (Ingeniería Física), mismo nombre y ECTS. |
 | 20 | 18317 | 18317 | code | Sí | Fundamentos de ingeniería electrónica (Ingeniería Física y doble grado), mismo nombre y ECTS. |
+
+## Seguimiento del piloto (issue #39)
+
+Al cruzar los seis códigos originales con el grado de cada fila del histórico,
+ninguno aparece en Ingeniería Biomédica.
+
+| Código | Grado en el histórico | Destino |
+|---|---|---|
+| 13894 | Ingeniería Informática | Fase 2 |
+| 17463 | Gestión de la Información y Contenidos Digitales | Fase 2 |
+| 17464 | Gestión de la Información y Contenidos Digitales | Fase 2 |
+| 18274 | Matemática Aplicada y Computación | Manual, ya resuelto a 20563 |
+| 18276 | Matemática Aplicada y Computación | Manual, ya resuelto a 20567 |
+| 18387 | Estudios Culturales | Fase 2 |
