@@ -42,6 +42,7 @@ def test_calibracion_cobertura_y_revision(tmp_path):
     ausente = SimpleNamespace(new_code="C", catalogo_codigo="X")
     entorno = dict(
         datos=tmp_path,
+        revision=tmp_path,
         pares_train=[train],
         pares_holdout=[ausente],
         pares=[train, ausente],
