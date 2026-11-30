@@ -425,7 +425,7 @@ El generador `generar_pdf(datos_alumno, convalidaciones_seleccionadas)` de `web/
 - La imagen de la web no lleva `src/`, así que `web/bd_resultados.py` repite la lista de columnas; un test comprueba que coincide con la de `src/export/resultados_bd.py`.
 - La web cachea las lecturas 10 minutos: tras importar un volcado nuevo, los cambios tardan como mucho eso en verse.
 
-**Publicar resultados nuevos**: `python scripts/generar_ejemplo_200.py` (o el export real) → `python -m src.sync.volcar_mysql exportar --solo-resultados` → importar `data/processed/resultados-1.sql.gz` en phpMyAdmin → `convalidaciones_db` → **Importar**. No hace falta redesplegar la web.
+**Publicar resultados nuevos**: `python -m src.export.exportar --umbral <calibrado en 6A>` (o `python scripts/generar_ejemplo_200.py` para datos inventados) → `python -m src.sync.volcar_mysql exportar --solo-resultados` → importar `data/processed/resultados-1.sql.gz` en phpMyAdmin → `convalidaciones_db` → **Importar**. No hace falta redesplegar la web.
 
 **Por qué no hay API**: una API solo tiene sentido si hay cálculo en tiempo de consulta, y aquí no lo hay. Quitarla ahorra un servidor y trabajo en la parte web. Si en el futuro hace falta búsqueda libre ("pega el temario de tu asignatura"), entonces sí habría que servir el modelo. Esa funcionalidad queda fuera del alcance.
 
