@@ -93,6 +93,7 @@ def _fila_tabla(bloque):
         "Aviso": "ECTS dispares" if any(fila.aviso_ects for fila in bloque) else "",
     }
 
+
 def _elegir_combinacion():
     """Pinta los desplegables y devuelve (grado, universidad), o None si no hay datos."""
     try:
