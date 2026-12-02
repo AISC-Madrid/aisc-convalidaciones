@@ -46,6 +46,14 @@ ORDER BY id
 """
 
 
+# El export no guarda la URL de las asignaturas de destino (``dest_subjects`` no la tiene).
+# Para las universidades que tienen buscador de catálogo, la web la construye con el código,
+# igual que hace la pestaña Catálogo.
+URL_DESTINO = {
+    "Georgia Institute of Technology": catalogo.url_gatech,
+}
+
+
 class SinResultados(Exception):
     """La combinación elegida no tiene resultados en la base de datos."""
 
@@ -108,13 +116,19 @@ def leer_resultados(grado, universidad):
         filas = cursor.fetchall()
         if isinstance(generado, date):
             generado = generado.isoformat()
+        resultados = [_fila(f) for f in filas]
+        url_destino = URL_DESTINO.get(universidad_bd)
+        if url_destino:
+            for fila in resultados:
+                destino = fila["destino"]
+                destino["url"] = destino["url"] or url_destino(destino["codigo"])
         return {
             "grado": grado_bd,
             "universidad": universidad_bd,
             "generado": generado,
             "modelo": modelo,
             "umbral": float(umbral),
-            "resultados": [_fila(f) for f in filas],
+            "resultados": resultados,
         }
 
     return _consultar(consultas)
