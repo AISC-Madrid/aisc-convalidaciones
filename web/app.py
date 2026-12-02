@@ -78,6 +78,11 @@ def _fila_tabla(bloque):
             }.values()
         )
 
+    def ficha(lado):
+        # En un grupo n:m hay varias asignaturas: se enlaza la primera que tenga ficha.
+        urls = (getattr(getattr(fila, lado), "url", None) for fila in bloque)
+        return next((url for url in urls if url), None)
+
     etiqueta = (
         "Precedente aprobado"
         if resultados.es_precedente(bloque)
@@ -86,8 +91,10 @@ def _fila_tabla(bloque):
     return {
         "Asignaturas UC3M": nombres("origen"),
         "ECTS UC3M": ects("origen"),
+        "Ficha UC3M": ficha("origen"),
         "Asignaturas destino": nombres("destino"),
         "ECTS destino": ects("destino"),
+        "Ficha destino": ficha("destino"),
         "Similitud": max(fila.score for fila in bloque),
         "Etiqueta": etiqueta,
         "Aviso": "ECTS dispares" if any(fila.aviso_ects for fila in bloque) else "",
@@ -127,9 +134,10 @@ def _elegir_combinacion():
 
 def _pagina_resultados():
     st.subheader("Resultados")
-    st.warning(
-        "Estos resultados son todavía de ejemplo: no son equivalencias reales "
-        "ni constituyen una aprobación de convalidación."
+    st.info(
+        "Las propuestas son orientativas y no constituyen una aprobación de convalidación: "
+        "la decisión es del tutor. Primero salen los precedentes aprobados y después las "
+        "sugerencias de la IA, ordenadas de más a menos parecido."
     )
 
     combinacion = _elegir_combinacion()
@@ -191,6 +199,8 @@ def _tabla_resultados(bloques):
             "Asignaturas destino": st.column_config.TextColumn(width="large"),
             "ECTS UC3M": st.column_config.NumberColumn(format="%.1f"),
             "ECTS destino": st.column_config.NumberColumn(format="%.1f"),
+            "Ficha UC3M": st.column_config.LinkColumn(display_text="Abrir ficha"),
+            "Ficha destino": st.column_config.LinkColumn(display_text="Abrir ficha"),
             "Similitud": st.column_config.NumberColumn(format="%.2f"),
         },
     )
@@ -299,8 +309,8 @@ def main(ruta_bd=catalogo.RUTA_BD):
             "- **PDF:** incluye únicamente las propuestas seleccionadas y debe revisarlo el tutor."
         )
         st.info(
-            "En esta versión, los resultados mostrados son datos de ejemplo y no "
-            "representan decisiones oficiales."
+            "Los resultados son propuestas orientativas y no representan decisiones "
+            "oficiales: la decisión final es siempre del tutor."
         )
 
 
