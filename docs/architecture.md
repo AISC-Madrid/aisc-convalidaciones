@@ -1,6 +1,6 @@
-# Arquitectura del buscador de convalidaciones
+# Arquitectura de datos del buscador de convalidaciones
 
-El equipo calcula las equivalencias en local y publica los resultados en MySQL. Cuando un alumno elige un grado y un destino, la web lee las propuestas ya calculadas. Los [comandos del piloto](../README.md#ejecutar-el-piloto) reproducen el proceso con Ingeniería Biomédica y Georgia Tech.
+El proceso local combina los catálogos y el histórico de convalidaciones para generar propuestas por grado y universidad. Los [comandos del piloto](../README.md#ejecutar-el-piloto) reproducen el proceso con Ingeniería Biomédica y Georgia Tech.
 
 ```mermaid
 flowchart TD
@@ -15,8 +15,7 @@ flowchart TD
     F --> H
     G --> H
     H --> I["resultados.sqlite"]
-    I --> J["Importar resultados en MySQL"]
-    J --> K["Web Streamlit y propuesta en PDF"]
+    I --> J["Generar archivos SQL de resultados"]
 ```
 
 ## Cómo se identifica una convalidación
@@ -43,10 +42,8 @@ El [matcher](../src/matching/matcher.py) calcula el coseno mediante el producto 
 
 La evaluación mide la posición de los destinos aprobados en el conjunto reservado. La precisión de las sugerencias se estima por separado mediante la [muestra revisada a mano](sugerencias_6a.csv).
 
-## Qué recibe la web
+## Almacenamiento y exportación de resultados
 
 [resultados_bd.py](../src/export/resultados_bd.py) guarda una fila por grado y universidad en `combinaciones`, con fecha, modelo y umbral. Cada fila de `resultados` contiene su `combinacion_id`, los datos de las dos asignaturas, la puntuación, la etiqueta, el grupo y el aviso de ECTS. Recalcular una combinación sustituye sus filas dentro de una transacción.
 
-[volcar_mysql.py](../src/sync/volcar_mysql.py) genera las partes SQL para importar en orden. Con `--solo-resultados` se recrean las dos tablas de propuestas a partir de la copia local. El catálogo del servidor se carga por separado si hace falta actualizarlo.
-
-En Streamlit, [bd_resultados.py](../web/bd_resultados.py) consulta las combinaciones disponibles y sus filas con acceso de lectura. [resultados.py](../web/resultados.py) gestiona los filtros y la selección de grupos, y [pdf.py](../web/pdf.py) genera la propuesta para el tutor. La pantalla [Catálogo](../web/catalogo.py) consulta las fichas en MySQL. Los detalles de conexión y despliegue están en el [README](../README.md#despliegue-de-la-web).
+[volcar_mysql.py](../src/sync/volcar_mysql.py) genera archivos SQL comprimidos a partir de `resultados.sqlite`. Con `--solo-resultados`, el SQL incluye todas las combinaciones locales y sus propuestas. Al importarlo se recrean ambas tablas.

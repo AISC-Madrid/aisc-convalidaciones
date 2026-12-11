@@ -17,7 +17,7 @@ Tareas de cada semana: [issues](../../issues), ya asignadas a cada pareja.
 
 ## Equipo
 
-Las parejas rotan semanalmente según el [plan de trabajo](docs/plan_trabajo.md). Fran coordina el proyecto. El reparto inicial fue el siguiente.
+Tres parejas fijas, una tarea por semana. Fran coordina además del trabajo de su pareja.
 
 | Pareja | Quiénes | Qué lleva |
 |---|---|---|
@@ -25,7 +25,7 @@ Las parejas rotan semanalmente según el [plan de trabajo](docs/plan_trabajo.md)
 | **Scraping y matching** | **Fran** [@franjifer](https://github.com/franjifer) (5º Teleco y Datos) · **Mercedes** [@MercedesCaballero](https://github.com/MercedesCaballero) (2º Datos y Teleco) | Fichas de la UC3M, catálogo del destino, embeddings, matcher, export |
 | **Web** | **Héctor** [@Toriomg](https://github.com/Toriomg) (4º Informática) · **Víctor** [@victornegueruelag](https://github.com/victornegueruelag) (2º Sonido e Imagen) | Bocetos, Streamlit, PDF, prueba con usuarios |
 
-El piloto compara **Ingeniería Biomédica de la UC3M** con **Georgia Tech**. La [arquitectura](docs/architecture.md) explica cómo pasan los datos de los catálogos a la web.
+**Piloto (grado + universidad):** universidad recomendada en `docs/candidatas.md`: **Georgia Tech** × **Ingeniería Biomédica**.
 
 ## Instalar el proyecto
 
@@ -48,6 +48,8 @@ python -m ruff check .
 Si vas a calcular embeddings en esta máquina, instala también el extra con `python -m pip install -e ".[embeddings]"`.
 
 ## Ejecutar el piloto
+
+La [arquitectura de datos](docs/architecture.md) explica cómo se combinan los catálogos y el histórico para calcular las propuestas.
 
 Ejecuta los comandos en orden desde la raíz del repositorio, con el entorno virtual activo. Si ya tienes las dos bases preparadas y enlazadas, empieza por [generar los textos](#generar-los-textos-de-las-asignaturas).
 
@@ -136,8 +138,6 @@ python -m src.sync.volcar_mysql exportar --solo-resultados
 
 Comprueba que el recuento de `resultados` coincide con el paso anterior. Los archivos quedan en `data/processed/`, empezando por `resultados-1.sql.gz`. El flujo local termina aquí.
 
-Para publicar, comprueba que la base local contiene todas las combinaciones que deben seguir visibles. La importación **recrea las tablas completas** `combinaciones` y `resultados`. Importa las partes en phpMyAdmin por orden numérico y comprueba el grado y el destino en la web.
-
 ## Preparar los datos de origen
 
 Este apartado sirve para reconstruir o actualizar la copia local. Trabaja sobre una copia de las bases y conserva los informes revisados. La carga de Excel rehace `historical_matches` y la reconciliación sustituye `old_to_new`.
@@ -194,9 +194,9 @@ src/
   loaders/       historical_xls.py, link_catalog.py
   reconciliation/ old_to_new.py
   embeddings/    encoder.py, index.py
-  matching/      evaluation.py, matcher.py
-  export/        exportar.py, resultados_bd.py
-web/             app.py (Streamlit), bd_resultados.py, catalogo.py, pdf.py
+  matching/      calibration.py, evaluation.py, matcher.py
+  export/        resultados_bd.py →  tablas combinaciones y resultados (BD)
+  ui/            app.py (Streamlit), pdf.py (reportlab)
 config/scrapers/ un YAML por universidad de destino
 data/            Excel, caché HTML y bases de datos: solo en local, no se sube
                  (python -m src.sync.datos descargar: BD + histórico; --todo añade caché y fichas)
