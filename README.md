@@ -2,7 +2,7 @@
 
 Buscador de equivalencias de asignaturas para alumnos de la UC3M que se van de **movilidad no europea (MNE)**. Dado un grado y una universidad de destino, propone las asignaturas que probablemente convalidan, marca cuáles ya se aprobaron antes y cuáles sugiere la IA, y genera una propuesta en PDF para el tutor. Presupuesto: 0 €.
 
-**Web (Streamlit Community Cloud):** https://aisc-convalidacionesgit-7yxa8ytcb4kcsc9urkcb74.streamlit.app/
+**Web:** http://nrgpabvjso4mfw01d3cyuvgu.178.104.232.178.sslip.io/
 
 ¿Eres alumno y quieres usar la web? Lee la **[guía para alumnos](docs/README_usuario.md)**.
 
@@ -138,6 +138,16 @@ python -m src.sync.volcar_mysql exportar --solo-resultados
 
 Comprueba que el recuento de `resultados` coincide con el paso anterior. Los archivos quedan en `data/processed/`, empezando por `resultados-1.sql.gz`. El flujo local termina aquí.
 
+### Publicar los resultados en la web
+
+Este paso necesita un usuario de MySQL con permiso para importar, es decir, para borrar y crear tablas. (usando URL de phpMyAdmin y tu usuario.)
+
+1. Entra en phpMyAdmin y abre la base `convalidaciones_db`.
+2. En **Importar**, sube `data/processed/resultados-1.sql.gz`. Si el comando anterior generó más partes (`-2`, `-3`…), impórtalas en orden. Importar solo una deja las tablas a medias.
+3. Abre la [web](http://nrgpabvjso4mfw01d3cyuvgu.178.104.232.178.sslip.io/), elige el grado y la universidad y comprueba que aparecen las propuestas.
+
+La importación borra y vuelve a crear las tablas `combinaciones` y `resultados`. No hace falta redesplegar la web. La web guarda las consultas en caché 10 minutos, así que los cambios pueden tardar ese tiempo en verse.
+
 ## Preparar los datos de origen
 
 Este apartado sirve para reconstruir o actualizar la copia local. Trabaja sobre una copia de las bases y conserva los informes revisados. La carga de Excel rehace `historical_matches` y la reconciliación sustituye `old_to_new`.
@@ -186,24 +196,32 @@ Instala también OpenCode con Copilot Student y Antigravity siguiendo la guía d
 ## Estructura del repo
 
 ```
-docs/            plan de trabajo, referencia técnica, presentación, guía de IA
+docs/            plan de trabajo, referencia técnica, arquitectura, esquema de las bases
 src/
-  models/        clases Pydantic (Subject, HistoricalMatch, Match)
-  scrapers/      uc3m.py, destination.py
-  sync/          datos.py: baja/sube los datos del repo privado (docs/esquema_bd.md)
-  loaders/       historical_xls.py, link_catalog.py
+  models/        clases Pydantic: subject.py, historical.py, match.py
+  scrapers/      uc3m.py (con uc3m_client.py y uc3m_parser.py), destination.py
+  loaders/       historical_xls.py, link_catalog.py, link_report.py
   reconciliation/ old_to_new.py
-  embeddings/    encoder.py, index.py
-  matching/      calibration.py, evaluation.py, matcher.py
-  export/        resultados_bd.py →  tablas combinaciones y resultados (BD)
-  ui/            app.py (Streamlit), pdf.py (reportlab)
+  embeddings/    generar_corpus_uc3m.py, generar_corpus_destino.py, texts.py,
+                 generar_embeddings.py, encoder.py, index.py, consulta_adicional.py
+  matching/      matcher.py, evaluation.py (la calibración está en notebooks/)
+  export/        exportar.py, resultados_bd.py → tablas combinaciones y resultados
+  db/            lectura.py: consultas de catálogo contra la MySQL (sin temarios)
+  sync/          datos.py (bases del repo privado), volcar_mysql.py (SQL para phpMyAdmin)
+web/             la web (Streamlit) y su Dockerfile; no importa nada de src/
+  app.py         punto de entrada
+  catalogo.py    conexión a la MySQL y pantalla Catálogo
+  bd_resultados.py  lectura de combinaciones y resultados
+  resultados.py     lógica de la tabla de resultados, sin Streamlit (grupos n:m como bloques)
+  pdf.py         propuesta en PDF (reportlab)
+  tests/
+scripts/         generar_ejemplo_200.py: 200 resultados inventados para probar la web
 config/scrapers/ un YAML por universidad de destino
 data/            Excel, caché HTML y bases de datos: solo en local, no se sube
                  (python -m src.sync.datos descargar: BD + histórico; --todo añade caché y fichas)
 tests/           pytest; fixtures en tests/fixtures/
 notebooks/       EDA, reconciliación, benchmark, calibración
 ```
-
 ## Despliegue de la web
 
 La web (Streamlit) está en `web/`, con un `Dockerfile` que la construye y la arranca. La imagen se construye **desde la raíz del repo** y solo lleva el código de `web/`: el catálogo y los resultados los lee de la MySQL del servidor.
@@ -224,14 +242,38 @@ La web (Streamlit) está en `web/`, con un `Dockerfile` que la construye y la ar
 
 ### Probar en local
 
-Desde la raíz del repo (fíjate en el `.` del final: es el contexto):
+Sirve para comprobar que la web arranca después de cambiar su código. Desde la raíz del repo, crea tu `.env` a partir de la plantilla. El archivo `.env` está en `.gitignore`: no lo subas nunca.
+
+```bash
+cp .env.example .env
+```
+
+Con Docker (fíjate en el `.` del final del primer comando: es el contexto):
 
 ```bash
 docker build -f web/Dockerfile -t aisc-web .
 docker run --rm -p 8501:8501 --env-file .env aisc-web
 ```
 
-Y abrir http://localhost:8501.
+Sin Docker, con el entorno virtual del proyecto activo, que ya incluye Streamlit. La web lee las variables del entorno y no del archivo, así que hay que cargarlas antes. En macOS/Linux:
+
+```bash
+set -a; source .env; set +a
+cd web
+streamlit run app.py
+```
+
+En PowerShell:
+
+```powershell
+Get-Content .env | Where-Object { $_ -match '^[A-Z_]+=' } | ForEach-Object { $n, $v = $_ -split '=', 2; Set-Item "env:$n" $v }
+cd web
+streamlit run app.py
+```
+
+Abre http://localhost:8501. En local, Resultados y Catálogo muestran un aviso de que los datos no están disponibles, y es lo esperado: `MYSQL_HOST` es un nombre interno del servidor y la MySQL solo la alcanza la web desplegada. Si el aviso menciona `Falta configurar`, esa variable está vacía en tu `.env`. Para ver resultados reales, usa la web del servidor ([Publicar los resultados en la web](#publicar-los-resultados-en-la-web)).
+
+Los tests de la web están en `web/tests/` y se ejecutan con el mismo `python -m pytest` de la instalación.
 
 ## Reglas cortas
 

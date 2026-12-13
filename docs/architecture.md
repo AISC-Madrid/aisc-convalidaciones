@@ -16,6 +16,26 @@ flowchart TD
     G --> H
     H --> I["resultados.sqlite"]
     I --> J["Generar archivos SQL de resultados"]
+    J --> K["MySQL del servidor (importación en phpMyAdmin)"]
+    K --> L["Web Streamlit"]
+    L --> M["PDF para el tutor"]
+
+    subgraph LOCAL["En local"]
+        A
+        B
+        C
+        D
+        E
+        F
+        G
+        H
+        I
+        J
+    end
+    subgraph SERVIDOR["En el servidor (Coolify)"]
+        K
+        L
+    end
 ```
 
 ## Cómo se identifica una convalidación
@@ -47,3 +67,25 @@ La evaluación mide la posición de los destinos aprobados en el conjunto reserv
 [resultados_bd.py](../src/export/resultados_bd.py) guarda una fila por grado y universidad en `combinaciones`, con fecha, modelo y umbral. Cada fila de `resultados` contiene su `combinacion_id`, los datos de las dos asignaturas, la puntuación, la etiqueta, el grupo y el aviso de ECTS. Recalcular una combinación sustituye sus filas dentro de una transacción.
 
 [volcar_mysql.py](../src/sync/volcar_mysql.py) genera archivos SQL comprimidos a partir de `resultados.sqlite`. Con `--solo-resultados`, el SQL incluye todas las combinaciones locales y sus propuestas. Al importarlo se recrean ambas tablas.
+
+## Web y despliegue
+
+La web solo lee resultados ya calculados: no carga el modelo ni calcula similitudes. Su única fuente es la MySQL del servidor; no hay JSON de respaldo.
+
+| Módulo de `web/` | Qué hace |
+|---|---|
+| `app.py` | Punto de entrada de Streamlit: pinta las pantallas y la navegación. |
+| `catalogo.py` | `conectar()` abre la MySQL con las variables `MYSQL_*`. También da la pantalla Catálogo: código, nombre, ECTS y enlace, nunca temarios. |
+| `bd_resultados.py` | Lee `combinaciones` para los desplegables y `resultados` para las propuestas. Guarda las lecturas en caché 10 minutos. |
+| `resultados.py` | Lógica de la tabla de resultados, sin Streamlit. Agrupa cada convalidación n:m en un bloque para que sus filas no se separen al ordenar ni al filtrar. |
+| `pdf.py` | `generar_pdf` crea con `reportlab` la propuesta para el tutor a partir de las filas seleccionadas. |
+
+`bd_resultados.cargar()` devuelve la cabecera de la combinación y sus propuestas con la forma descrita en la [referencia técnica](referencia_tecnica.md) (§5, Paso 5). Los grados y universidades del desplegable salen de `combinaciones`, así que una combinación nueva aparece al importarla, sin tocar la web.
+
+La imagen se construye desde la raíz del repo con `web/Dockerfile`, pero solo copia `web/`: así lo decide `web/Dockerfile.dockerignore`, que deja fuera los tests, la BD, `.env` y `data/`. Como no lleva `src/`, `bd_resultados.py` repite la lista de columnas de `resultados_bd.py`, y un test comprueba que coinciden. Si cambias las columnas del export, cambia las dos.
+
+La conexión usa un usuario de MySQL de solo lectura. Las credenciales se configuran en Coolify y nunca van en git ni en la imagen. Si falta una variable o la MySQL no responde, `conectar()` lanza `BDNoDisponible` y la web sigue arrancando, con un aviso en Resultados y Catálogo.
+
+Coolify construye la imagen con `web/Dockerfile`, expone el puerto `8501` y comprueba que la app sigue viva con `/_stcore/health`. Un push a la rama del webhook vuelve a desplegar. Publicar resultados nuevos no necesita despliegue: basta con importarlos en phpMyAdmin.
+
+La MySQL solo es accesible dentro del servidor. Por eso una copia de la web arrancada en local no ve datos: sirve para comprobar que arranca, y los resultados se revisan en la web desplegada.
