@@ -12,7 +12,7 @@ from src.models import HistoricalMatch, Match, Resultados, Subject
 from src.models.match import ects_dispares
 
 UMBRAL_PROVISIONAL = 0.7
-TOP_K = 10
+TOP_K = 3
 MODELO_EMBEDDINGS = "multilingual-e5-small"
 
 
@@ -192,7 +192,8 @@ def generar_resultados(
                 )
             )
 
-        for posicion_np in posiciones[:TOP_K]:
+        sugerencias = 0
+        for posicion_np in posiciones:
             posicion = int(posicion_np)
             score = scores_por_posicion[posicion]
             if score < umbral:
@@ -209,6 +210,10 @@ def generar_resultados(
                     aviso_ects=ects_dispares(origen.ects, destino.ects),
                 )
             )
+
+            sugerencias += 1
+            if sugerencias == TOP_K:
+                break
 
     return Resultados(
         grado=grado,

@@ -91,7 +91,7 @@ def _generar(archivos_embeddings, catalogos, precedentes=(), **cambios):
     )
 
 
-def test_incluye_top10_y_precedente_fuera_del_top10_y_bajo_umbral(
+def test_conserva_precedente_fuera_del_top3_y_bajo_umbral(
     archivos_embeddings, catalogos
 ):
     precedente = Precedente(
@@ -103,30 +103,34 @@ def test_incluye_top10_y_precedente_fuera_del_top10_y_bajo_umbral(
     resultado = _generar(archivos_embeddings, catalogos, [precedente])
 
     sugerencias = [fila for fila in resultado.resultados if fila.etiqueta == "SUGERENCIA_IA"]
-    assert [fila.destino.codigo for fila in sugerencias] == [f"D{indice:02}" for indice in range(9)]
+    assert [fila.destino.codigo for fila in sugerencias] == ["D00", "D01", "D02"]
     aprobado = next(fila for fila in resultado.resultados if fila.etiqueta == "PRECEDENTE_APROBADO")
     assert aprobado.destino.codigo == "D11"
     assert aprobado.score == pytest.approx(0.2)
-    assert all(fila.destino.codigo != "D09" for fila in resultado.resultados)
 
 
-def test_limita_las_sugerencias_a_las_diez_mas_similares(archivos_embeddings, catalogos):
-    resultado = _generar(archivos_embeddings, catalogos, umbral=0)
+def test_limita_las_sugerencias_a_tres_por_asignatura(archivos_embeddings, catalogos):
+    origenes, destinos = catalogos
+    segundo_origen = Subject(codigo="U2", nombre="Segunda asignatura UC3M", ects=6)
 
-    sugerencias = [fila for fila in resultado.resultados if fila.etiqueta == "SUGERENCIA_IA"]
-    codigos_esperados = [f"D{indice:02}" for indice in range(10)]
-    assert [fila.destino.codigo for fila in sugerencias] == codigos_esperados
+    resultado = _generar(archivos_embeddings, ([*origenes, segundo_origen], destinos), umbral=0)
+
+    assert [(fila.origen.codigo, fila.destino.codigo) for fila in resultado.resultados] == [
+        (origen, destino)
+        for origen in ("U1", "U2")
+        for destino in ("D00", "D01", "D02")
+    ]
 
 
-def test_catalogo_con_menos_de_diez_asignaturas(archivos_embeddings, catalogos):
+def test_catalogo_con_menos_de_tres_asignaturas(archivos_embeddings, catalogos):
     origenes, destinos = catalogos
 
-    resultado = _generar(archivos_embeddings, (origenes, destinos[:3]))
+    resultado = _generar(archivos_embeddings, (origenes, destinos[:2]))
 
-    assert [fila.destino.codigo for fila in resultado.resultados] == ["D00", "D01", "D02"]
+    assert [fila.destino.codigo for fila in resultado.resultados] == ["D00", "D01"]
 
 
-def test_precedente_y_sugerencia_no_duplican_el_mismo_par(archivos_embeddings, catalogos):
+def test_precedente_en_top3_no_ocupa_una_plaza_de_sugerencia(archivos_embeddings, catalogos):
     precedente = Precedente(
         historico=_historico("D00"),
         codigo_origen="U1",
@@ -141,6 +145,8 @@ def test_precedente_y_sugerencia_no_duplican_el_mismo_par(archivos_embeddings, c
     ]
     assert len(par) == 1
     assert par[0].etiqueta == "PRECEDENTE_APROBADO"
+    sugerencias = [fila for fila in resultado.resultados if fila.etiqueta == "SUGERENCIA_IA"]
+    assert [fila.destino.codigo for fila in sugerencias] == ["D01", "D02", "D03"]
 
 
 def test_umbral_es_configurable_y_se_aplica_como_minimo(archivos_embeddings, catalogos):
