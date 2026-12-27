@@ -3,7 +3,10 @@
 Vienen de tests/test_seleccion.py (la web antigua de src/ui), adaptados a web/pdf.py.
 """
 import sys
+from io import BytesIO
 from pathlib import Path
+
+from pypdf import PdfReader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pdf  # noqa: E402
@@ -59,6 +62,7 @@ def test_grupo_es_una_sola_propuesta_aunque_sus_filas_no_vayan_seguidas():
         [individual],
     ]
 
+
 def _completa(codigo, ects_origen, ects_destino, aviso, grupo=None):
     return {
         "origen": {"codigo": codigo, "nombre": f"Asignatura {codigo}", "ects": ects_origen},
@@ -78,14 +82,71 @@ def test_aviso_de_ects_dispares():
 
 
 def test_el_pdf_muestra_el_aviso_de_ects():
-    import io
-
-    from pypdf import PdfReader
-
     contenido = pdf.generar_pdf(
         {"nombre": "Ana", "grado": "G", "universidad": "U"},
         [_completa("1", 6, 3, True), _completa("2", 6, 6, False)],
     )
-    texto = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(contenido)).pages)
+    texto = " ".join(p.extract_text() for p in PdfReader(BytesIO(contenido)).pages)
     assert "Aviso" in texto
     assert texto.count("ECTS dispares") == 1
+
+
+def test_pdf_con_nombres_largos_y_caracteres_especiales():
+    resultado = _completa("1", 6, 6, False)
+    resultado["origen"]["nombre"] = (
+        "Investigación & diseño <avanzado> "
+        "de sistemas biomédicos para diagnóstico y tratamiento"
+    )
+    resultado["destino"]["nombre"] = (
+        "Design & testing <advanced> "
+        "of instrumentation and computational methods for biomedical engineering"
+    )
+    contenido = pdf.generar_pdf(
+        {"nombre": "Ángela & <Fran>", "grado": "Ingeniería Biomédica", "universidad": "U"},
+        [resultado],
+    )
+
+    pagina = PdfReader(BytesIO(contenido)).pages[0]
+    texto = " ".join(pagina.extract_text().split())
+    assert "Ángela & <Fran>" in texto
+    for lado in ("origen", "destino"):
+        asignatura = resultado[lado]
+        assert f"{asignatura['nombre']} ({asignatura['codigo']})" in texto
+
+    cabecera = next(operandos for operandos, op in pagina.get_contents().operations if op == b"re")
+    x, _, ancho, _ = cabecera
+    assert x + ancho <= float(pagina.mediabox.width) - 1.4 * pdf.cm
+
+
+def test_pdf_divide_un_grupo_nm_mayor_que_una_pagina():
+    resultados = [_completa(f"U{i:02}", 6, 3, True, grupo=7) for i in range(40)]
+    for resultado in resultados:
+        resultado["origen"]["nombre"] += " de ingeniería y diseño de sistemas" * 4
+        resultado["etiqueta"] = "PRECEDENTE_APROBADO"
+
+    contenido = pdf.generar_pdf({"nombre": "Ana", "grado": "G", "universidad": "U"}, resultados)
+    paginas = [p.extract_text() for p in PdfReader(BytesIO(contenido)).pages]
+    texto = " ".join(" ".join(paginas).split())
+
+    assert len(paginas) > 1
+    for resultado in resultados:
+        for lado in ("origen", "destino"):
+            assert texto.count(f"({resultado[lado]['codigo']})") == 1
+    assert texto.count("Precedente aprobado") == 1
+    assert texto.count("ECTS dispares") == 1
+    assert "240 ECTS UC3M · 120 ECTS destino" in texto
+
+
+def test_pdf_con_muchas_filas_repite_la_cabecera():
+    resultados = [_completa(f"{i:03}", 6, 6, False) for i in range(200)]
+    contenido = pdf.generar_pdf({"nombre": "Ana", "grado": "G", "universidad": "U"}, resultados)
+    paginas = [p.extract_text() for p in PdfReader(BytesIO(contenido)).pages]
+
+    paginas_con_filas = [texto for texto in paginas if "Sugerencia IA" in texto]
+    assert len(paginas_con_filas) > 1
+    assert all("Asignaturas UC3M" in texto for texto in paginas_con_filas)
+    texto = " ".join(paginas)
+    assert texto.count("Sugerencia IA") == 200
+    assert "(D000)" in texto
+    assert "(D199)" in texto
+    assert "1200 ECTS UC3M · 1200 ECTS destino" in texto

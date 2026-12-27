@@ -368,11 +368,9 @@ flowchart TD
 
 #### Matching
 Para cada asignatura UC3M del grado:
-1. Top-10 asignaturas destino por coseno.
-2. Se filtran por el umbral calibrado.
-3. Etiquetado:
-   - **`PRECEDENTE_APROBADO`**: el par está en el XLS (reconciliado y enlazado). **Se muestra siempre**, aunque quede por debajo del umbral, porque ya fue aprobado.
-   - **`SUGERENCIA_IA`**: par nuevo por encima del umbral.
+1. Se emiten siempre todos los precedentes reconciliados y enlazados con la etiqueta `PRECEDENTE_APROBADO`, aunque su score quede por debajo del umbral.
+2. Se ordenan los candidatos del destino por similitud coseno. Para las sugerencias se toman los pares que alcanzan el umbral calibrado y se excluyen los pares ya aprobados.
+3. Se emiten como máximo las tres mejores sugerencias válidas por asignatura UC3M con la etiqueta `SUGERENCIA_IA`. El límite se aplica solo a las sugerencias.
 4. Cada resultado muestra ECTS UC3M frente a ECTS convertidos del destino, y un aviso si la diferencia supera el 25 %.
 5. **Señal secundaria (opcional, se valida en el benchmark)**: si la bibliografía básica UC3M y el syllabus del destino citan el **mismo libro de texto** (coincidencia aproximada de título y autor con `rapidfuzz`), se muestra como indicio ("mismo libro de referencia"). Solo pasa a modificar el score si mejora Recall@5 en el hold-out.
 

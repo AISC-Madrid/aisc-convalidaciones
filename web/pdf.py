@@ -128,8 +128,9 @@ def generar_pdf(
 
     tabla = Table(
         filas,
-        colWidths=[7.5 * cm, 2.2 * cm, 8.2 * cm, 2.2 * cm, 3.9 * cm, 2.9 * cm],
+        colWidths=[7.1 * cm, 2.2 * cm, 7.6 * cm, 2.2 * cm, 4.1 * cm, 3.2 * cm],
         repeatRows=1,
+        splitInRow=1,
         hAlign="LEFT",
     )
     tabla.setStyle(
