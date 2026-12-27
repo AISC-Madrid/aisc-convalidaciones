@@ -58,7 +58,7 @@ El [notebook de calibración](../notebooks/04_calibration.ipynb) usa pares aprob
 El [matcher](../src/matching/matcher.py) calcula el coseno mediante el producto de vectores normalizados. La puntuación mide similitud de contenido. La etiqueta indica el motivo por el que aparece la propuesta.
 
 - **`PRECEDENTE_APROBADO`** conserva un enlace válido del histórico aunque su puntuación sea baja. Si falta una fila de una convalidación conjunta, el [exportador](../src/export/exportar.py) descarta el grupo completo.
-- **`SUGERENCIA_IA`** identifica un destino entre los diez más similares que alcanza el umbral y cuyo par todavía no figura como precedente. Solo entran en el catálogo de exportación destinos con ECTS positivos.
+- **`SUGERENCIA_IA`** identifica un destino que alcanza el umbral y cuyo par todavía no figura como precedente. Se proponen como máximo los tres más similares por asignatura. Solo entran en el catálogo de exportación destinos con ECTS positivos.
 
 La evaluación mide la posición de los destinos aprobados en el conjunto reservado. La precisión de las sugerencias se estima por separado mediante la [muestra revisada a mano](sugerencias_6a.csv).
 

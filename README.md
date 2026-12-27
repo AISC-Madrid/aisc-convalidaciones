@@ -148,6 +148,21 @@ Este paso necesita un usuario de MySQL con permiso para importar, es decir, para
 
 La importación borra y vuelve a crear las tablas `combinaciones` y `resultados`. No hace falta redesplegar la web. La web guarda las consultas en caché 10 minutos, así que los cambios pueden tardar ese tiempo en verse.
 
+### Actualizarlo todo con un comando
+
+Con las dos bases en `data/processed/` y el extra `embeddings` instalado, este comando ejecuta todos los pasos: scraping del piloto, histórico, reconciliación, enlace, textos, embeddings y exportación.
+
+```bash
+make refresh
+```
+
+En Windows, si no tienes `make`, usa `python -m src.refresco --umbral 0.8699`. Para cambiar el umbral, `make refresh UMBRAL=0.87`.
+
+- Si falla alguna descarga, se detiene y no exporta. Al repetirlo, la caché de `data/raw/` evita pedir lo ya descargado. Para volver a bajar una ficha, borra su HTML de la caché.
+- El histórico se recarga solo si hay Excel en `data/raw/`. Si no, se usa `historico.sqlite` como está.
+- Reescribe `docs/reconciliacion_pendiente.md` y `docs/enlace_pendiente.md`: revisa los cambios antes de subirlos.
+- No recalibra el umbral ni publica nada. Si cambian los textos, repite la [calibración](#calibrar-el-umbral-de-similitud).
+
 ## Preparar los datos de origen
 
 Este apartado sirve para reconstruir o actualizar la copia local. Trabaja sobre una copia de las bases y conserva los informes revisados. La carga de Excel rehace `historical_matches` y la reconciliación sustituye `old_to_new`.
