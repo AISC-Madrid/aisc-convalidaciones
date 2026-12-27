@@ -25,6 +25,14 @@ def ejemplo():
     return json.loads(EJEMPLO.read_text(encoding="utf-8"))
 
 
+CASOS_DIFICILES = RAIZ / "tests" / "fixtures" / "resultados" / "casos_dificiles.json"
+
+
+def casos_dificiles():
+    """Lo que puede traer el dato real: nombres largos, n:m grande, caracteres raros, sin URL..."""
+    return json.loads(CASOS_DIFICILES.read_text(encoding="utf-8"))
+
+
 @pytest.fixture(autouse=True)
 def sin_mysql_real(monkeypatch):
     """Ningún test de la web se conecta a la MySQL, aunque haya variables MYSQL_* puestas."""

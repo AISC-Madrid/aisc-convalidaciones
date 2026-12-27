@@ -136,3 +136,21 @@ def test_grados_y_universidades():
     ]
     assert bd_resultados.grados(combinaciones) == ["A", "B"]
     assert bd_resultados.universidades(combinaciones, "B") == ["U1", "U2"]
+
+
+def test_sin_url_de_destino_se_construye_la_de_georgia_tech(conexion):
+    # El export real deja destino_url vacía; sin esto, la columna «Ficha destino» sale vacía.
+    gatech = (*CABECERA[:2], "Georgia Institute of Technology", *CABECERA[3:])
+    conexion(cabecera=gatech)
+    primera, segunda = bd_resultados.leer_resultados("G", "Georgia Institute of Technology")[
+        "resultados"
+    ]
+
+    assert primera["destino"]["url"] == "u1"  # si el export la trae, se respeta
+    assert segunda["destino"]["url"] == "https://catalog.gatech.edu/search/?P=MATH%201"
+
+
+def test_universidad_sin_buscador_deja_la_url_vacia(conexion):
+    conexion()
+    segunda = bd_resultados.leer_resultados("G", "Georgia Tech")["resultados"][1]
+    assert segunda["destino"]["url"] is None

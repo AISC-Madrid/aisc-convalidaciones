@@ -1,0 +1,218 @@
+{
+  "grado": "Grado en Ingeniería Biomédica",
+  "universidad": "Georgia Institute of Technology",
+  "generado": "2026-12-01",
+  "modelo": "multilingual-e5-small",
+  "umbral": 0.72,
+  "resultados": [
+    {
+      "origen": {
+        "codigo": "16501",
+        "nombre": "Fundamentos de Ingeniería de Tejidos, Biomateriales y Medicina Regenerativa: Aplicaciones Clínicas, Regulación y Diseño de Dispositivos Implantables en el Ámbito Hospitalario",
+        "ects": 6,
+        "tipo": "OB",
+        "url": "https://aplicaciones.uc3m.es/cpa/generaFicha?est=257&asig=16501"
+      },
+      "destino": {
+        "codigo": "BMED 4757",
+        "nombre": "Biomaterials and Tissue Engineering: Cell-Material Interactions, Scaffold Design, Regenerative Strategies and Translational Considerations for Implantable Medical Devices",
+        "ects": 4.5,
+        "url": "https://catalog.gatech.edu/search/?P=BMED%204757"
+      },
+      "score": 0.81,
+      "etiqueta": "SUGERENCIA_IA",
+      "aviso_ects": true,
+      "grupo": null
+    },
+    {
+      "origen": {
+        "codigo": "16401",
+        "nombre": "Cálculo I",
+        "ects": 6,
+        "tipo": "OB",
+        "url": "https://aplicaciones.uc3m.es/cpa/generaFicha?est=257&asig=16401"
+      },
+      "destino": {
+        "codigo": "MATH 1551",
+        "nombre": "Differential Calculus",
+        "ects": 3.0,
+        "url": "https://catalog.gatech.edu/search/?P=MATH%201551"
+      },
+      "score": 0.78,
+      "etiqueta": "PRECEDENTE_APROBADO",
+      "aviso_ects": true,
+      "grupo": 7
+    },
+    {
+      "origen": {
+        "codigo": "16402",
+        "nombre": "Álgebra Lineal",
+        "ects": 6,
+        "tipo": "OB",
+        "url": "https://aplicaciones.uc3m.es/cpa/generaFicha?est=257&asig=16402"
+      },
+      "destino": {
+        "codigo": "MATH 2551",
+        "nombre": "Multivariable Calculus & Linear Algebra",
+        "ects": 6.0,
+        "url": "https://catalog.gatech.edu/search/?P=MATH%202551"
+      },
+      "score": 0.74,
+      "etiqueta": "PRECEDENTE_APROBADO",
+      "aviso_ects": true,
+      "grupo": 7
+    },
+    {
+      "origen": {
+        "codigo": "16403",
+        "nombre": "Ecuaciones Diferenciales",
+        "ects": 6,
+        "tipo": "OB",
+        "url": "https://aplicaciones.uc3m.es/cpa/generaFicha?est=257&asig=16403"
+      },
+      "destino": {
+        "codigo": "MATH 2551",
+        "nombre": "Multivariable Calculus & Linear Algebra",
+        "ects": 6.0,
+        "url": "https://catalog.gatech.edu/search/?P=MATH%202551"
+      },
+      "score": 0.69,
+      "etiqueta": "PRECEDENTE_APROBADO",
+      "aviso_ects": true,
+      "grupo": 7
+    },
+    {
+      "origen": {
+        "codigo": "16401",
+        "nombre": "Cálculo I",
+        "ects": 6,
+        "tipo": "OB",
+        "url": "https://aplicaciones.uc3m.es/cpa/generaFicha?est=257&asig=16401"
+      },
+      "destino": {
+        "codigo": "MATH 2551",
+        "nombre": "Multivariable Calculus & Linear Algebra",
+        "ects": 6.0,
+        "url": "https://catalog.gatech.edu/search/?P=MATH%202551"
+      },
+      "score": 0.75,
+      "etiqueta": "PRECEDENTE_APROBADO",
+      "aviso_ects": true,
+      "grupo": 7
+    },
+    {
+      "origen": {
+        "codigo": "16410",
+        "nombre": "Programación (C++ y <Python>) \"avanzada\"",
+        "ects": 6,
+        "tipo": null,
+        "url": "https://aplicaciones.uc3m.es/cpa/generaFicha?est=257&asig=16410"
+      },
+      "destino": {
+        "codigo": "CS 1371",
+        "nombre": "Computing for Engineers",
+        "ects": 4.5,
+        "url": null
+      },
+      "score": 0.77,
+      "etiqueta": "PRECEDENTE_APROBADO",
+      "aviso_ects": true,
+      "grupo": null
+    },
+    {
+      "origen": {
+        "codigo": "16430",
+        "nombre": "Biología Celular",
+        "ects": 7.5,
+        "tipo": "OB",
+        "url": "https://aplicaciones.uc3m.es/cpa/generaFicha?est=257&asig=16430"
+      },
+      "destino": {
+        "codigo": "BIOS 1107",
+        "nombre": "Biological Principles",
+        "ects": 4.5,
+        "url": "https://catalog.gatech.edu/search/?P=BIOS%201107"
+      },
+      "score": 0.73,
+      "etiqueta": "PRECEDENTE_APROBADO",
+      "aviso_ects": true,
+      "grupo": null
+    },
+    {
+      "origen": {
+        "codigo": "16420",
+        "nombre": "Física",
+        "ects": 6,
+        "tipo": "OB",
+        "url": null
+      },
+      "destino": {
+        "codigo": "PHYS 2211",
+        "nombre": "Intro Physics I",
+        "ects": 6.0,
+        "url": "https://catalog.gatech.edu/search/?P=PHYS%202211"
+      },
+      "score": 0.88,
+      "etiqueta": "SUGERENCIA_IA",
+      "aviso_ects": false,
+      "grupo": null
+    },
+    {
+      "origen": {
+        "codigo": "16420",
+        "nombre": "Física",
+        "ects": 6,
+        "tipo": "OB",
+        "url": null
+      },
+      "destino": {
+        "codigo": "PHYS 2212",
+        "nombre": "Intro Physics II",
+        "ects": 6.0,
+        "url": "https://catalog.gatech.edu/search/?P=PHYS%202212"
+      },
+      "score": 0.84,
+      "etiqueta": "SUGERENCIA_IA",
+      "aviso_ects": false,
+      "grupo": null
+    },
+    {
+      "origen": {
+        "codigo": "16420",
+        "nombre": "Física",
+        "ects": 6,
+        "tipo": "OB",
+        "url": null
+      },
+      "destino": {
+        "codigo": "PHYS 2213",
+        "nombre": "Intro to Modern Physics",
+        "ects": 4.5,
+        "url": "https://catalog.gatech.edu/search/?P=PHYS%202213"
+      },
+      "score": 0.72,
+      "etiqueta": "SUGERENCIA_IA",
+      "aviso_ects": true,
+      "grupo": null
+    },
+    {
+      "origen": {
+        "codigo": "16440",
+        "nombre": "Bioestadística",
+        "ects": 6,
+        "tipo": "OB",
+        "url": "https://aplicaciones.uc3m.es/cpa/generaFicha?est=257&asig=16440"
+      },
+      "destino": {
+        "codigo": "ISYE 3770",
+        "nombre": "Statistics and Applications",
+        "ects": 4.5,
+        "url": "https://catalog.gatech.edu/search/?P=ISYE%203770"
+      },
+      "score": 1.0,
+      "etiqueta": "SUGERENCIA_IA",
+      "aviso_ects": true,
+      "grupo": null
+    }
+  ]
+}

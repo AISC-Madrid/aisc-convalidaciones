@@ -4,7 +4,7 @@ Los resultados vienen de la MySQL; aquí los sirve el fixture ``publicar`` de co
 """
 
 import app  # web/ está en sys.path: lo pone conftest.py
-from conftest import WEB_DIR, ejemplo
+from conftest import WEB_DIR, casos_dificiles, ejemplo
 from streamlit.testing.v1 import AppTest
 
 
@@ -89,12 +89,13 @@ def test_combinacion_que_desaparece_da_error_controlado(publicar, monkeypatch):
     assert any("resultados de esta combinación" in error.value for error in at.error)
 
 
-def test_app_muestra_aviso_ejemplo_y_no_habilita_pdf_sin_seleccion(publicar):
+def test_app_no_dice_que_son_datos_de_ejemplo_y_no_habilita_pdf_sin_seleccion(publicar):
     publicar(ejemplo())
     at = _app()
 
     assert not at.exception
-    assert any("todavía de ejemplo" in warning.value for warning in at.warning)
+    assert not any("de ejemplo" in aviso.value for aviso in [*at.warning, *at.info])
+    assert any("la decisión es del tutor" in info.value for info in at.info)
     assert any("Selecciona al menos una propuesta" in info.value for info in at.info)
     assert _boton_pdf(at).disabled
 
@@ -236,3 +237,43 @@ def test_200_resultados_se_paginan_y_la_seleccion_se_conserva(publicar):
     assert not at.exception
     assert all(checkbox.label != marcada for checkbox in at.checkbox)
     assert at.metric[0].value == "6"
+
+
+def test_casos_dificiles_mantienen_el_grupo_y_ordenan_precedentes_primero():
+    bloques = app.preparar_bloques(casos_dificiles()["resultados"])
+
+    claves = [app.resultados.clave_bloque(bloque) for bloque in bloques]
+    assert len(claves) == len(set(claves)) == 8
+    grupo = next(bloque for bloque in bloques if bloque[0].grupo == 7)
+    assert len(grupo) == 4
+    # Precedentes primero: el grupo, el de caracteres raros y Biología.
+    assert [app.resultados.es_precedente(b) for b in bloques[:3]] == [True] * 3
+
+
+def test_casos_dificiles_tabla_con_enlaces_a_las_fichas():
+    bloques = app.preparar_bloques(casos_dificiles()["resultados"])
+    tabla = [app._fila_tabla(bloque) for bloque in bloques]
+    filas = {fila["Asignaturas UC3M"].rsplit(" (", 1)[0]: fila for fila in tabla}
+
+    programacion = filas['Programación (C++ y <Python>) "avanzada"']
+    assert programacion["Ficha UC3M"].endswith("asig=16410")
+    assert programacion["Ficha destino"] is None  # sin URL: celda vacía, no error
+    assert filas["Física"]["Ficha UC3M"] is None
+    assert filas["Física"]["Ficha destino"].startswith("https://catalog.gatech.edu/")
+
+
+def test_app_con_casos_dificiles_se_pinta_y_descarga_el_pdf(publicar):
+    publicar(casos_dificiles())
+    at = _app()
+
+    assert not at.exception
+    assert len(at.dataframe[0].value) == 8
+    _checkbox(at, "Cálculo I").check().run(timeout=10)
+    _checkbox(at, "Biología Celular").check().run(timeout=10)
+    at.text_input[1].set_value("Ana").run(timeout=10)
+
+    assert not at.exception
+    # Grupo: 3 UC3M x 6 + Biología 7,5; destino: 3 + 6 + 4,5.
+    assert at.metric[0].value == "25.5"
+    assert at.metric[1].value == "13.5"
+    assert not _boton_pdf(at).disabled
