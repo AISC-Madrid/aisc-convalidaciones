@@ -10,7 +10,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Table, TableStyle
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
 class DatosAlumno(TypedDict):
@@ -102,6 +102,7 @@ def generar_pdf(
             estilos["BodyText"],
         ),
         Paragraph(f"<b>Fecha:</b> {date.today():%d/%m/%Y}", estilos["BodyText"]),
+        Spacer(1, 0.5 * cm),
     ]
     encabezado = [
         Paragraph("<b>Asignaturas UC3M</b>", estilo_cabecera),
@@ -150,7 +151,7 @@ def generar_pdf(
             ]
         )
     )
-    contenido.append(tabla)
+    contenido.extend([tabla, Spacer(1, 0.3 * cm)])
 
     ects_origen, ects_destino = calcular_ects(convalidaciones_seleccionadas)
     contenido.extend(
