@@ -150,3 +150,25 @@ def test_pdf_con_muchas_filas_repite_la_cabecera():
     assert "(D000)" in texto
     assert "(D199)" in texto
     assert "1200 ECTS UC3M · 1200 ECTS destino" in texto
+
+
+def test_hay_hueco_entre_la_fecha_y_la_tabla():
+    resultado = {
+        "origen": {"codigo": "001", "nombre": "Origen", "ects": 6},
+        "destino": {"codigo": "CS1", "nombre": "Destino", "ects": 6},
+        "grupo": None,
+        "etiqueta": "SUGERENCIA_IA",
+        "aviso_ects": False,
+    }
+    datos = {"nombre": "Prueba", "grado": "Grado", "universidad": "Universidad"}
+    alturas = {}
+
+    def anotar(texto, cm, tm, _fuente, _tamano):
+        for clave in ("Fecha:", "Asignaturas UC3M"):
+            if clave in texto:
+                alturas[clave] = tm[5] * cm[3] + cm[5]
+
+    pagina = PdfReader(BytesIO(pdf.generar_pdf(datos, [resultado]))).pages[0]
+    pagina.extract_text(visitor_text=anotar)
+    # Sin separación, las dos líneas quedaban a unos 18 puntos.
+    assert alturas["Fecha:"] - alturas["Asignaturas UC3M"] > 28
